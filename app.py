@@ -35,11 +35,41 @@ def load_text():
         return {c["code"]: c for c in json.load(f)}
 
 
+def rebuild_model(info):
+    """Rebuild the exact final model from model_info.json (same split, same SMOTE, same tuned settings).
+    Used when donor_model.joblib was saved with a different scikit-learn version than the server has."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.model_selection import train_test_split
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+    from sklearn.tree import DecisionTreeClassifier
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.neighbors import KNeighborsClassifier
+    from sklearn.svm import SVC
+    from sklearn.naive_bayes import GaussianNB
+    from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+    models = {"Decision Tree": DecisionTreeClassifier(random_state=42), "Random Forest": RandomForestClassifier(random_state=42),
+              "Logistic Regression": LogisticRegression(max_iter=2000), "KNN": KNeighborsClassifier(),
+              "SVM": SVC(probability=True, random_state=42), "Naive Bayes": GaussianNB(), "LDA": LinearDiscriminantAnalysis()}
+    est = models[info["best_model"]].set_params(**info["best_params"])
+    num, cat = info["numeric"], info["categorical"]
+    data = pd.read_csv(DATA)
+    X_tr, _, y_tr, _ = train_test_split(data[num + cat], data["ever_donated"], test_size=0.2,
+                                        stratify=data["ever_donated"], random_state=42)
+    prep = ColumnTransformer([("num", StandardScaler(), num),
+                              ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat)])
+    return Pipeline([("prep", prep), ("clf", smote_utils.SMOTEClassifier(est, k=5, random_state=42))]).fit(X_tr, y_tr)
+
+
 @st.cache_resource
 def load_model():
-    model = joblib.load("donor_model.joblib")
     with open("model_info.json", encoding="utf-8") as f:
         info = json.load(f)
+    try:
+        model = joblib.load("donor_model.joblib")
+    except Exception:
+        model = rebuild_model(info)
     return model, info
 
 
@@ -130,7 +160,7 @@ with tab1:
                     return
                 try:
                     fig, caption = CHART_FUNCS[code](view)
-                    st.pyplot(fig, use_container_width=True)
+                    st.pyplot(fig, width="stretch")
                     plt.close(fig)
                     st.caption(caption)
                 except Exception as e:  # never break the whole dashboard because of one chart
@@ -162,7 +192,7 @@ with tab1:
                                 draw(code)
 
         with st.expander("📄 View / download the filtered data"):
-            st.dataframe(view, use_container_width=True, hide_index=True)
+            st.dataframe(view, width="stretch", hide_index=True)
             st.download_button("⬇️ Download filtered data (CSV)", view.to_csv(index=False).encode("utf-8"),
                                "dermadarah_filtered.csv", "text/csv")
 
@@ -192,7 +222,7 @@ with tab2:
         tattoo = a.radio("9. Tattoo or piercing in the last 12 months?", opts["tattoo_12m"], horizontal=True)
         will = b.slider("10. Willingness to donate in the next 6 months (1 = not at all, 10 = very)", 1, 10,
                         int(rng["willingness"][2]))
-        submitted = st.form_submit_button("🔍 Classify", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("🔍 Classify", type="primary", width="stretch")
 
     if submitted:
         row = pd.DataFrame([{"age": age, "weight_kg": weight, "sleep_hours": sleep, "meds_days_per_month": meds,
@@ -231,11 +261,11 @@ with tab2:
     if st.session_state.get("history"):
         st.markdown("#### 🗂️ Prediction history (this session)")
         hist = pd.DataFrame(st.session_state["history"])
-        st.dataframe(hist, use_container_width=True, hide_index=True)
+        st.dataframe(hist, width="stretch", hide_index=True)
         h1, h2 = st.columns(2)
         h1.download_button("⬇️ Download history (CSV)", hist.to_csv(index=False).encode("utf-8"),
-                           "prediction_history.csv", "text/csv", use_container_width=True)
-        if h2.button("🗑️ Clear history", use_container_width=True):
+                           "prediction_history.csv", "text/csv", width="stretch")
+        if h2.button("🗑️ Clear history", width="stretch"):
             st.session_state["history"] = []
             st.rerun()
 
@@ -272,13 +302,13 @@ with tab2:
             sns.heatmap(cm, annot=True, fmt="d", cmap="Reds", cbar=False, ax=ax,
                         xticklabels=["Yes", "No"], yticklabels=["Yes", "No"])
             ax.set(xlabel="Predicted", ylabel="Actual", title="Confusion matrix (test set)")
-            st.pyplot(fig, use_container_width=True); plt.close(fig)
+            st.pyplot(fig, width="stretch"); plt.close(fig)
         with g2:
             imp = pd.Series(INFO["importance"]).sort_values()
             fig, ax = plt.subplots(figsize=(4, 3.3))
             ax.barh(imp.index, imp.values, color="#B0122A")
             ax.set(title="Which questions matter most (RF importance)", xlabel="Importance")
-            st.pyplot(fig, use_container_width=True); plt.close(fig)
+            st.pyplot(fig, width="stretch"); plt.close(fig)
 
         comp = pd.DataFrame(INFO["cv_comparison"])
         comp["smote"] = comp["smote"].map({True: "Yes", False: "No"})
@@ -286,7 +316,7 @@ with tab2:
                                     "f1_macro": "F1-macro", "recall_no": "Recall 'No'", "accuracy_std": "Acc. std"})
         st.markdown("**5-fold cross-validation: all models (training data)**")
         st.dataframe(comp.style.format({c: "{:.1%}" for c in ["Accuracy", "Balanced acc.", "F1-macro", "Recall 'No'", "Acc. std"]}),
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
         st.caption("Honest note: the survey answers are only weakly linked to donating (largest correlation 0.08), and 650 of "
                    "751 rows are synthetic, so no model can predict very accurately. The prediction is a guide, not a fact.")
 
