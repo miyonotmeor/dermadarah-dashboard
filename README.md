@@ -16,6 +16,7 @@ Nur Aleeya Sofia binti Mohd Tarmizi · Nur Ayuni Athirah binti Dahari
 | Phase 2: Data modelling (lab) | `notebooks/02_Data_Modelling.ipynb` |
 | Final model: Modules 2–4 + SMOTE | `train_model.py` |
 | Dashboard: Modules 5–8 (Tab 1 + Tab 2) | `app.py` |
+| Presentation guide (who says what, demo steps, Q&A) | `docs/DermaDarah_Presentation_Guide.pdf` |
 
 ## Files
 - `app.py`: the dashboard
