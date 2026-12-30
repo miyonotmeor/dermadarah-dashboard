@@ -189,7 +189,7 @@ document.querySelectorAll("[data-n]").forEach(el => {{
 }});
 </script>"""
     if hasattr(st, "iframe"):   # newer Streamlit
-        st.iframe(html, height=118)
+        st.iframe(html, height="content")
     else:
         st.components.v1.html(html, height=118)
 
