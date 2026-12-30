@@ -19,7 +19,8 @@ Nur Aleeya Sofia binti Mohd Tarmizi · Nur Ayuni Athirah binti Dahari
 
 ## Files
 - `app.py`: the dashboard
-- `charts.py`: the 16 EDA charts (same code as EDA_16_Charts.ipynb)
+- `charts.py`: the 16 EDA charts, report version (same code as EDA_16_Charts.ipynb)
+- `charts_plotly.py`: the same 16 charts, interactive (hover, zoom, legend click)
 - `train_model.py`: trains the model (Modules 2–4 + SMOTE), saves `donor_model.joblib` + `model_info.json`
 - `smote_utils.py`: SMOTE (applied to training data only)
 - `eda_text.json`: research questions and findings from the EDA report
