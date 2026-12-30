@@ -1,0 +1,312 @@
+{
+  "trained_at": "2026-12-30 11:14",
+  "data": "blood_survey_2026-11-18_analysis.csv",
+  "rows": 751,
+  "train_rows": 600,
+  "test_rows": 151,
+  "class_counts": {
+    "Yes": 542,
+    "No": 209
+  },
+  "train_counts_before_smote": {
+    "Yes": 433,
+    "No": 167
+  },
+  "train_counts_after_smote": {
+    "Yes": 433,
+    "No": 433
+  },
+  "numeric": [
+    "age",
+    "weight_kg",
+    "sleep_hours",
+    "meds_days_per_month",
+    "willingness"
+  ],
+  "categorical": [
+    "gender",
+    "state",
+    "category",
+    "blood_type",
+    "tattoo_12m"
+  ],
+  "all_numeric": [
+    "age",
+    "weight_kg",
+    "sleep_hours",
+    "meds_days_per_month",
+    "willingness"
+  ],
+  "all_categorical": [
+    "gender",
+    "state",
+    "category",
+    "blood_type",
+    "tattoo_12m"
+  ],
+  "options": {
+    "gender": [
+      "Female",
+      "Male"
+    ],
+    "state": [
+      "Johor",
+      "Kedah",
+      "Kelantan",
+      "Melaka",
+      "Negeri Sembilan",
+      "Pahang",
+      "Perak",
+      "Perlis",
+      "Pulau Pinang",
+      "Sabah",
+      "Sarawak",
+      "Selangor",
+      "Terengganu",
+      "W.P. Kuala Lumpur",
+      "W.P. Labuan",
+      "W.P. Putrajaya"
+    ],
+    "category": [
+      "Civilian",
+      "Police or Army",
+      "Student"
+    ],
+    "blood_type": [
+      "A",
+      "AB",
+      "B",
+      "Don't know",
+      "O"
+    ],
+    "tattoo_12m": [
+      "No",
+      "Yes"
+    ]
+  },
+  "ranges": {
+    "age": [
+      17.0,
+      69.0,
+      41.0
+    ],
+    "weight_kg": [
+      38.0,
+      170.0,
+      68.0
+    ],
+    "sleep_hours": [
+      4.0,
+      9.5,
+      7.0
+    ],
+    "meds_days_per_month": [
+      0.0,
+      31.0,
+      0.0
+    ],
+    "willingness": [
+      1.0,
+      10.0,
+      6.0
+    ]
+  },
+  "best_model": "Decision Tree",
+  "selected_by": "F1-macro (cross-validation, with SMOTE)",
+  "best_params": {
+    "criterion": "gini",
+    "max_depth": 5,
+    "min_samples_split": 10
+  },
+  "used_top_features": false,
+  "top_features": [
+    "state",
+    "age",
+    "weight_kg",
+    "willingness",
+    "sleep_hours"
+  ],
+  "importance": {
+    "state": 0.258,
+    "age": 0.1266,
+    "weight_kg": 0.1181,
+    "willingness": 0.1069,
+    "sleep_hours": 0.1046,
+    "blood_type": 0.1022,
+    "category": 0.0656,
+    "gender": 0.0523,
+    "meds_days_per_month": 0.0435,
+    "tattoo_12m": 0.0223
+  },
+  "corr_max": 0.08298333823547738,
+  "corr_drop": [],
+  "cv_comparison": [
+    {
+      "model": "Baseline (always 'Yes')",
+      "smote": false,
+      "accuracy": 0.7217,
+      "balanced_accuracy": 0.5,
+      "f1_macro": 0.4192,
+      "recall_no": 0.0,
+      "accuracy_std": 0.0041
+    },
+    {
+      "model": "Logistic Regression",
+      "smote": false,
+      "accuracy": 0.72,
+      "balanced_accuracy": 0.5261,
+      "f1_macro": 0.4883,
+      "recall_no": 0.0891,
+      "accuracy_std": 0.0163
+    },
+    {
+      "model": "Logistic Regression",
+      "smote": true,
+      "accuracy": 0.5633,
+      "balanced_accuracy": 0.5431,
+      "f1_macro": 0.5238,
+      "recall_no": 0.4973,
+      "accuracy_std": 0.0251
+    },
+    {
+      "model": "Decision Tree",
+      "smote": false,
+      "accuracy": 0.6833,
+      "balanced_accuracy": 0.5601,
+      "f1_macro": 0.5611,
+      "recall_no": 0.2818,
+      "accuracy_std": 0.0279
+    },
+    {
+      "model": "Decision Tree",
+      "smote": true,
+      "accuracy": 0.6517,
+      "balanced_accuracy": 0.5783,
+      "f1_macro": 0.5719,
+      "recall_no": 0.4128,
+      "accuracy_std": 0.0665
+    },
+    {
+      "model": "Random Forest",
+      "smote": false,
+      "accuracy": 0.7317,
+      "balanced_accuracy": 0.5544,
+      "f1_macro": 0.5366,
+      "recall_no": 0.1551,
+      "accuracy_std": 0.0143
+    },
+    {
+      "model": "Random Forest",
+      "smote": true,
+      "accuracy": 0.7133,
+      "balanced_accuracy": 0.558,
+      "f1_macro": 0.5499,
+      "recall_no": 0.2086,
+      "accuracy_std": 0.0233
+    },
+    {
+      "model": "SVM",
+      "smote": false,
+      "accuracy": 0.7283,
+      "balanced_accuracy": 0.5247,
+      "f1_macro": 0.4775,
+      "recall_no": 0.0656,
+      "accuracy_std": 0.01
+    },
+    {
+      "model": "SVM",
+      "smote": true,
+      "accuracy": 0.6467,
+      "balanced_accuracy": 0.5671,
+      "f1_macro": 0.5645,
+      "recall_no": 0.3884,
+      "accuracy_std": 0.0208
+    },
+    {
+      "model": "KNN",
+      "smote": false,
+      "accuracy": 0.6967,
+      "balanced_accuracy": 0.5543,
+      "f1_macro": 0.5517,
+      "recall_no": 0.2333,
+      "accuracy_std": 0.0163
+    },
+    {
+      "model": "KNN",
+      "smote": true,
+      "accuracy": 0.5633,
+      "balanced_accuracy": 0.581,
+      "f1_macro": 0.5397,
+      "recall_no": 0.6217,
+      "accuracy_std": 0.0336
+    },
+    {
+      "model": "Naive Bayes",
+      "smote": false,
+      "accuracy": 0.545,
+      "balanced_accuracy": 0.5212,
+      "f1_macro": 0.5047,
+      "recall_no": 0.4672,
+      "accuracy_std": 0.0539
+    },
+    {
+      "model": "Naive Bayes",
+      "smote": true,
+      "accuracy": 0.505,
+      "balanced_accuracy": 0.5119,
+      "f1_macro": 0.4802,
+      "recall_no": 0.5271,
+      "accuracy_std": 0.0327
+    },
+    {
+      "model": "LDA",
+      "smote": false,
+      "accuracy": 0.7083,
+      "balanced_accuracy": 0.5236,
+      "f1_macro": 0.4933,
+      "recall_no": 0.1073,
+      "accuracy_std": 0.0236
+    },
+    {
+      "model": "LDA",
+      "smote": true,
+      "accuracy": 0.5533,
+      "balanced_accuracy": 0.5325,
+      "f1_macro": 0.514,
+      "recall_no": 0.4852,
+      "accuracy_std": 0.0227
+    }
+  ],
+  "cv_tuned": {
+    "accuracy": 0.655,
+    "balanced_accuracy": 0.5842944993117171,
+    "f1_macro": 0.5769404011726483,
+    "recall_no": 0.42477718360071304
+  },
+  "test": {
+    "accuracy": 0.6291,
+    "balanced_accuracy": 0.5455,
+    "f1_macro": 0.5448,
+    "recall_no": 0.3571,
+    "recall_yes": 0.7339,
+    "precision_no": 0.3409,
+    "precision_yes": 0.7477,
+    "baseline_accuracy": 0.7219,
+    "baseline_recall_no": 0.0
+  },
+  "test_without_smote": {
+    "accuracy": 0.649,
+    "balanced_accuracy": 0.53,
+    "recall_no": 0.2619
+  },
+  "confusion_matrix": [
+    [
+      80,
+      29
+    ],
+    [
+      27,
+      15
+    ]
+  ]
+}

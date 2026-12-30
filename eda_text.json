@@ -1,0 +1,162 @@
+[
+ {
+  "code": "N-U1",
+  "title": "Age distribution",
+  "question": "What is the age distribution of the survey respondents?",
+  "columns": "Q4 Age / `age`",
+  "n": 1,
+  "type": "Histogram",
+  "why": "Age is one numerical variable; a histogram shows its shape, centre and spread.",
+  "interpretation": "Respondents are aged 17 to 69 (n = 751). The median age is 41 (mean 41.6) and the middle half are between 28 and 54, so the sample is spread across all adult ages rather than only young students; the histogram has no single clear peak. Limitation: 112 respondents are over 60, beyond the usual donor age limit, so some answers describe people who may no longer be able to donate."
+ },
+ {
+  "code": "N-U2",
+  "title": "Sleep hours",
+  "question": "How many hours do respondents usually sleep per night, and are there unusual values?",
+  "columns": "Q15 Sleep hours / `sleep_hours`",
+  "n": 2,
+  "type": "Box plot",
+  "why": "One numerical variable; a box plot shows the median, IQR and outliers.",
+  "interpretation": "The box shows the median respondent sleeps 7 hours a night, with the middle half sleeping 5 to 8 hours and whiskers from 4 to 9.5 hours. No values fall outside the IQR rule, so there are no extreme outliers, but 112 respondents (15%) sleep under 5 hours. Limitation: sleep is self-reported and rounded to half hours."
+ },
+ {
+  "code": "N-B1",
+  "title": "Willingness: donors vs non-donors",
+  "question": "Does willingness to donate in the next 6 months differ between respondents who have and have not donated before?",
+  "columns": "Q18 Willingness (1–10), Q1 Ever donated / `willingness`, `ever_donated`",
+  "n": 3,
+  "type": "Violin plot",
+  "why": "Shows the full shape of the 1–10 scores in each group, plus the median and quartiles inside.",
+  "interpretation": "The violins show donors' willingness scores are spread higher than non-donors': median 6 (quartiles 3 to 8) versus median 5 (quartiles 2 to 7), and 33% of donors rate 8 or above compared with 24% of non-donors. Both shapes cover the whole 1–10 range, so the difference is small. The scale is ordinal, and the chart cannot show that donating causes willingness."
+ },
+ {
+  "code": "N-B2",
+  "title": "Age vs times donated",
+  "question": "Is age associated with the number of times a respondent has donated blood?",
+  "columns": "Q4 Age, Q10 Times donated / `age`, `times_donated` (donors only)",
+  "n": 4,
+  "type": "Scatter plot with trend line",
+  "why": "Two numerical variables; shows direction and strength of association.",
+  "interpretation": "Among the 542 donors there is no linear association between age and the number of times donated (Pearson r = 0.01); the points are spread evenly and the trend line is flat. Donors of every age reported anything from 1 to 24 donations (median 11). Limitation: times donated is self-reported and may be estimated."
+ },
+ {
+  "code": "N-B3",
+  "title": "Weight by gender",
+  "question": "Does body weight differ between male and female respondents?",
+  "columns": "Q8 Weight, Q5 Gender / `weight_kg`, `gender`",
+  "n": 5,
+  "type": "Density plot (KDE)",
+  "why": "Overlapping smooth curves compare the whole weight distribution of the two genders; the 45 kg donor minimum is marked.",
+  "interpretation": "The male curve sits slightly to the right of the female curve (median 70 kg vs 67 kg), and has a long thin tail above 120 kg from three very heavy entries (130, 156 and 170 kg) that should be checked. Both curves start below the 45 kg line: 74 respondents (10%) weigh under the donor minimum."
+ },
+ {
+  "code": "N-B4",
+  "title": "Times donated vs months since last donation",
+  "question": "Among donors, is the number of times donated associated with how many months ago they last donated?",
+  "columns": "Q10 Times donated, Q11 Months since last donation / `times_donated`, `months_since_last` (donors only)",
+  "n": 6,
+  "type": "Line chart",
+  "why": "Times donated is an ordered number, so a line through the average months-since-last-donation for each band of donation counts shows whether the trend goes up or down.",
+  "interpretation": "The line rises only a little: donors who gave 1–4 times last donated about 23 months ago on average, while those who gave 10 or more times average 29–30 months, and the line is flat after 10 donations. This is a very weak positive association (r = 0.11, n = 542), the opposite of the idea that frequent donors donated more recently. Limitation: months since the last donation is recalled from memory."
+ },
+ {
+  "code": "N-M1",
+  "title": "Age, times donated and months since last donation, by gender",
+  "question": "How are age, times donated and months since the last donation related, and does this differ by gender?",
+  "columns": "Q4 Age, Q10 Times donated, Q11 Months since last donation, Q5 Gender / `age`, `times_donated`, `months_since_last`, `gender` (donors only)",
+  "n": 7,
+  "type": "Pair plot",
+  "why": "Shows every pair of the three numerical variables at once, coloured by gender, with each variable's distribution on the diagonal.",
+  "interpretation": "None of the three pairs shows a clear pattern for either gender: for females r = 0.12 (age–times), 0.07 (age–months) and 0.17 (times–months); for males r = -0.11, 0.01 and 0.04. The diagonal density curves overlap almost completely, so male and female donors have similar ages, donation counts and time since the last donation."
+ },
+ {
+  "code": "N-M2",
+  "title": "Correlation heatmap",
+  "question": "How strongly are age, weight, sleep hours, medicine days and willingness to donate correlated with each other?",
+  "columns": "Q4, Q8, Q15, Q17, Q18 / `age`, `weight_kg`, `sleep_hours`, `meds_days_per_month`, `willingness`",
+  "n": 8,
+  "type": "Correlation heatmap",
+  "why": "Shows all pairwise correlations between several numerical variables at once.",
+  "interpretation": "All correlations between age, weight, sleep hours, medicine days and willingness are very close to zero (largest |r| = 0.08, weight with sleep and with medicine days). None of these numerical answers moves together in a meaningful linear way. Correlation shows association only, and non-linear patterns would not appear in this heatmap."
+ },
+ {
+  "code": "C-U1",
+  "title": "Blood type",
+  "question": "Which blood type is most common among respondents, and how many do not know their blood type?",
+  "columns": "Q9 Blood type / `blood_type`",
+  "n": 9,
+  "type": "Bar chart",
+  "why": "One nominal variable; bars compare counts, including “Don't know”.",
+  "interpretation": "Type O is the most common blood type (310, 41%), followed by A (188, 25%), B (171, 23%) and AB (53, 7%). Only 29 respondents (4%) do not know their blood type. The order (O > A > B > AB) matches what is usually reported for Malaysia, though this sample is not randomly selected."
+ },
+ {
+  "code": "C-U2",
+  "title": "Donated before?",
+  "question": "What proportion of respondents have donated blood before?",
+  "columns": "Q1 Ever donated / `ever_donated`",
+  "n": 10,
+  "type": "Donut chart",
+  "why": "One Yes/No variable with only two categories, so a donut clearly shows the part-to-whole split.",
+  "interpretation": "The donut shows 542 of 751 respondents (72%) have donated before and 209 (28%) never have. A donut works here because there are only two categories that add up to 100%. Donors make up most of the sample, which suits our donor database but leaves a smaller never-donated group."
+ },
+ {
+  "code": "C-B1",
+  "title": "Donated before, by gender",
+  "question": "Does donation experience (ever donated) differ by gender?",
+  "columns": "Q1 Ever donated, Q5 Gender / `ever_donated`, `gender`",
+  "n": 11,
+  "type": "Grouped (clustered) bar chart",
+  "why": "Two categorical variables; bars side by side compare Yes and No counts within each gender.",
+  "interpretation": "The grouped bars show more donors than non-donors in both genders, but the gap is larger for males: 268 of 350 males (77%) have donated versus 274 of 401 females (68%). Raw counts are similar (268 vs 274) only because there are more female respondents, so the percentages under each group are the fairer comparison."
+ },
+ {
+  "code": "C-B2",
+  "title": "Donated before, by respondent group",
+  "question": "Does donation experience differ across respondent groups (Civilian, Student, Police or Army)?",
+  "columns": "Q1 Ever donated, Q6 Respondent group / `ever_donated`, `category`",
+  "n": 12,
+  "type": "100% stacked bar chart",
+  "why": "Compares the Yes/No share inside groups of different sizes.",
+  "interpretation": "The share who have donated before is almost the same in every respondent group: 72% of students (199 of 276), 72% of civilians (289 of 402) and 74% of police or army (54 of 73). Respondent group shows little difference in donation experience; the police or army group is small, so its percentage is less stable."
+ },
+ {
+  "code": "C-B3",
+  "title": "Where donors last donated, by group",
+  "question": "Among donors, does the place of the last donation (blood bank/hospital vs mobile drive) differ by respondent group?",
+  "columns": "Q12 Last donation location, Q6 Respondent group / `last_location`, `category` (donors only)",
+  "n": 13,
+  "type": "Horizontal bar chart",
+  "why": "Two categorical variables; horizontal bars with long group labels make the two places easy to compare within each group.",
+  "interpretation": "In every group the blood bank or hospital bar is longer than the mobile drive bar: civilians 166 vs 123, students 114 vs 85, and police or army 32 vs 22. The share at blood banks is almost the same in each group (57%, 57% and 59%), so the place of donation does not really depend on the respondent group."
+ },
+ {
+  "code": "C-B4",
+  "title": "Blood type by donation experience",
+  "question": "Are respondents who have never donated more likely to not know their blood type?",
+  "columns": "Q9 Blood type, Q1 Ever donated / `blood_type`, `ever_donated`",
+  "n": 14,
+  "type": "Stacked bar chart (counts)",
+  "why": "Two categorical variables; each bar is one group split into blood types, so group size and the size of the “Don't know” part are both visible.",
+  "interpretation": "Both bars have the same order of blood types (O, then A, then B, then AB), but the grey 'Don't know' part is relatively bigger for people who never donated: 15 of 209 (7%) compared with 14 of 542 donors (3%). This fits the idea that donating tells people their blood type, but the 'Don't know' group is only 29 people, so the difference is suggestive only."
+ },
+ {
+  "code": "C-M1",
+  "title": "Donated before, by gender and group",
+  "question": "How does donation experience differ by gender across respondent groups?",
+  "columns": "Q1 Ever donated, Q5 Gender, Q6 Respondent group / `ever_donated`, `gender`, `category`",
+  "n": 15,
+  "type": "Faceted stacked bar chart",
+  "why": "Three categorical variables: one panel per respondent group, each comparing the Yes/No split between genders.",
+  "interpretation": "In each of the three panels the male bar has a bigger red (Yes) part than the female bar: students 75% vs 70%, civilians 77% vs 67%, and police or army 79% vs 71%. The gender gap from C-B1 therefore appears in every respondent group, not just one. The police or army panel is small (28 males, 45 females)."
+ },
+ {
+  "code": "C-M2",
+  "title": "Last result by donation type and place",
+  "question": "Among donors, does the outcome of the last attempt (accepted/deferred) differ by donation type and location?",
+  "columns": "Q14 Last result, Q13 Last donation type, Q12 Last location / `last_result`, `last_type`, `last_location` (donors only)",
+  "n": 16,
+  "type": "Contingency-table heatmap",
+  "why": "Rows are places and columns are donation types; each cell's colour is the % accepted and the label gives the number of donors, so all three variables are read from one table.",
+  "interpretation": "Most cells are green: whole blood was accepted 89% of the time at blood banks and 90% at mobile drives, based on 452 donors. The only orange cell is plasma at mobile drives (60%), and plasma at blood banks shows 100%, but those two cells contain just 5 and 4 donors, so they are not reliable. Overall, acceptance does not clearly depend on donation type or place."
+ }
+]
