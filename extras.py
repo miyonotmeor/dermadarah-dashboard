@@ -22,7 +22,7 @@ def state_map(view):
                          hover_data={"lat": False, "lon": False, "respondents": True, "donated": ":.0f",
                                      "willingness": ":.1f"},
                          labels={"donated": "% donated", "respondents": "Respondents", "willingness": "Median willingness"},
-                         zoom=4.6, center={"lat": 4.2, "lon": 108.5}, map_style="carto-positron")
+                         zoom=3.9, center={"lat": 4.0, "lon": 109.3}, map_style="carto-positron")
     fig.update_layout(height=520, margin=dict(l=0, r=0, t=10, b=0), coloraxis_colorbar=dict(title="% donated"))
     return fig, g.sort_values("donated", ascending=False)
 
