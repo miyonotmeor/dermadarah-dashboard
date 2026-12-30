@@ -98,10 +98,10 @@ with st.expander("👥 Group members · CSC649 Data Science · UiTM Kampus Jasin
 
 # ------------------------------------------------------------------ sidebar filters (for Tab 1)
 st.sidebar.header("🔎 Filters (Tab 1)")
-st.sidebar.caption("Every chart redraws for the respondents you choose here.")
-f_gender = st.sidebar.multiselect("Gender", sorted(df.gender.unique()), default=sorted(df.gender.unique()))
-f_cat = st.sidebar.multiselect("Respondent group", ["Student", "Civilian", "Police or Army"],
-                               default=["Student", "Civilian", "Police or Army"])
+st.sidebar.caption("Every chart redraws for the respondents you choose here. Leave a box empty to include everyone.")
+f_gender = st.sidebar.multiselect("Gender", sorted(df.gender.unique()), default=[], placeholder="All genders")
+f_cat = st.sidebar.multiselect("Respondent group", ["Student", "Civilian", "Police or Army"], default=[],
+                               placeholder="All groups")
 f_state = st.sidebar.multiselect("State", sorted(df.state.unique()), default=[], placeholder="All states")
 a_min, a_max = int(df.age.min()), int(df.age.max())
 f_age = st.sidebar.slider("Age range", a_min, a_max, (a_min, a_max))
@@ -112,7 +112,12 @@ if st.sidebar.button("↺ Reset filters"):
             del st.session_state[k]
     st.rerun()
 
-view = df[df.gender.isin(f_gender) & df.category.isin(f_cat) & df.age.between(*f_age)]
+# an empty box means "everyone"
+view = df[df.age.between(*f_age)]
+if f_gender:
+    view = view[view.gender.isin(f_gender)]
+if f_cat:
+    view = view[view.category.isin(f_cat)]
 if f_state:
     view = view[view.state.isin(f_state)]
 if f_don != "Everyone":
