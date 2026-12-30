@@ -111,15 +111,46 @@ model, INFO = load_model()
 
 st.markdown("""
 <style>
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
 .result-yes {background:#FCE8EB;border-left:8px solid #B0122A;padding:18px 22px;border-radius:10px;}
 .result-no  {background:#EEF0F3;border-left:8px solid #5A5A60;padding:18px 22px;border-radius:10px;}
 .result-big {font-size:1.7rem;font-weight:700;margin:0;}
 .bm {color:#6b6b70;font-size:0.9rem;}
-div[data-testid="stMetric"] {background:#FFF7F8;border:1px solid #F3D3D9;border-radius:10px;padding:10px 14px;}
+.probbar {height:14px;border-radius:7px;background:#EEF0F3;overflow:hidden;margin:10px 0 2px;}
+.probbar > div {height:100%;border-radius:7px;background:linear-gradient(90deg,#E98A98,#B0122A);}
+.hero-drop {display:inline-block;}
+@keyframes fadeUp   { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+@keyframes popIn    { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
+@keyframes grow     { from { width:0; } }
+@keyframes beat     { 0%,100% { transform:scale(1); } 15% { transform:scale(1.18); } 30% { transform:scale(1); } 45% { transform:scale(1.12); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* page title and the drop that "beats" like a heart */
+  h1 { animation: fadeUp 700ms var(--ease-out) both; }
+  .hero-drop { animation: beat 1.6s ease-in-out 600ms 2; }
+  /* each chart card rises in, one after another */
+  div[data-testid="stVerticalBlockBorderWrapper"] { animation: fadeUp 600ms var(--ease-out) both; }
+  div[data-testid="stColumn"]:nth-child(2) div[data-testid="stVerticalBlockBorderWrapper"] { animation-delay: 80ms; }
+  div[data-testid="stPlotlyChart"], div[data-testid="stImage"] { animation: fadeUp 700ms var(--ease-out) 120ms both; }
+  /* prediction result pops in, probability bar fills */
+  .result-yes, .result-no { animation: popIn 450ms var(--ease-out) both; }
+  .probbar > div { animation: grow 1100ms var(--ease-out) 200ms both; }
+  div[data-testid="stAlert"] { animation: fadeUp 450ms var(--ease-out) both; }
+  /* tabs and expanders slide their content in */
+  div[data-baseweb="tab-panel"] > div { animation: fadeUp 450ms var(--ease-out) both; }
+  details[open] > div { animation: fadeUp 350ms var(--ease-out) both; }
+  /* buttons: press feedback */
+  button { transition: transform 140ms var(--ease-out), filter 140ms var(--ease-out); }
+  button:active { transform: scale(0.97); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  div[data-testid="stVerticalBlockBorderWrapper"] { transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+  div[data-testid="stVerticalBlockBorderWrapper"]:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgb(176 18 42 / 0.10); }
+  button:hover { filter: brightness(1.05); }
+}
 </style>""", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ header
-st.title("🩸 DermaDarah Dashboard")
+st.markdown("<h1><span class='hero-drop'>🩸</span> DermaDarah Dashboard</h1>", unsafe_allow_html=True)
 st.markdown("**Blood donation among Malaysians: survey insights and a donor classifier**  \n"
             "<span class='bm'>Papan pemuka DermaDarah: hasil kaji selidik dan model klasifikasi penderma</span>",
             unsafe_allow_html=True)
@@ -128,6 +159,40 @@ with st.expander("👥 Group members · CSC649 Data Science · UiTM Kampus Jasin
         st.write("•", name)
     st.caption(f"Data: dermadarah.jomana.my survey · {len(df)} respondents (101 real answers + 650 synthetic rows, "
                "as explained in our EDA report)")
+
+def kpi_cards(cards):
+    """KPI row whose numbers count up (an HTML component, so it can run a small script)."""
+    items = "".join(
+        f"<div class='c' style='animation-delay:{i * 60}ms'><div class='l'>{lab}</div>"
+        f"<div class='v'><span {'data-n=' + repr(str(val)) if isinstance(val, (int, float, np.integer, np.floating)) else ''}>{val}</span>{suf}</div>"
+        f"<div class='s'>{sub}</div></div>" for i, (lab, val, suf, sub) in enumerate(cards))
+    html = f"""
+<style>
+body {{ margin:0; font-family:"Source Sans Pro",Arial,sans-serif; color:#1F1F24; }}
+.row {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; padding:2px 2px 8px; }}
+.c {{ background:#FFF7F8; border:1px solid #F3D3D9; border-radius:12px; padding:12px 16px; }}
+.l {{ font-size:13px; color:#6b6b70; }} .v {{ font-size:30px; font-weight:700; line-height:1.25; color:#B0122A; }}
+.s {{ font-size:12px; color:#8E8E93; }}
+@keyframes up {{ from {{ opacity:0; transform:translateY(14px); }} to {{ opacity:1; transform:none; }} }}
+@media (prefers-reduced-motion: no-preference) {{ .c {{ animation: up 600ms cubic-bezier(0.23,1,0.32,1) both; }} }}
+</style>
+<div class="row">{items}</div>
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll("[data-n]").forEach(el => {{
+  const end = parseFloat(el.dataset.n), dec = (el.dataset.n.split(".")[1] || "").length;
+  if (calm || !isFinite(end)) return;
+  const t0 = performance.now(), dur = 1100;
+  const step = t => {{ const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = (end * e).toFixed(dec); if (p < 1) requestAnimationFrame(step); }};
+  el.textContent = (0).toFixed(dec); requestAnimationFrame(step);
+}});
+</script>"""
+    if hasattr(st, "iframe"):   # newer Streamlit
+        st.iframe(html, height=118)
+    else:
+        st.components.v1.html(html, height=118)
+
 
 # ------------------------------------------------------------------ sidebar filters (for Tab 1)
 FILTER_KEYS = ["f_gender", "f_cat", "f_state", "f_age", "f_don"]
@@ -166,18 +231,17 @@ tab1, tab2 = st.tabs(["📊 Data Visualisation", "🤖 Classification & Predicti
 
 # ================================================================== TAB 1
 with tab1:
-    k = st.columns(5)
     full_yes = (df.ever_donated == "Yes").mean() * 100
     if len(view):
         yes = (view.ever_donated == "Yes").mean() * 100
-        k[0].metric("Respondents", len(view), f"{len(view) - len(df)} vs all" if filtered else None, delta_color="off")
-        k[1].metric("Donated before", f"{yes:.0f}%", f"{yes - full_yes:+.0f} pts vs all" if filtered else None)
-        k[2].metric("Median age", f"{view.age.median():.0f}")
-        k[3].metric("Median willingness (1–10)", f"{view.willingness.median():g}")
-        k[4].metric("Most common blood type", view.blood_type.mode()[0])
+        cards = [("Respondents", len(view), "", f"of {len(df)}" if filtered else "all respondents"),
+                 ("Donated before", int(round(yes)), "%", f"{yes - full_yes:+.0f} pts vs all" if filtered else "of respondents"),
+                 ("Median age", int(round(view.age.median())), "", "years"),
+                 ("Median willingness", (lambda v: int(v) if float(v).is_integer() else round(float(v), 1))(view.willingness.median()), "/10", "to donate in 6 months"),
+                 ("Most common blood type", view.blood_type.mode()[0], "", f"{(view.blood_type == view.blood_type.mode()[0]).mean() * 100:.0f}% of respondents")]
     else:
-        k[0].metric("Respondents", 0)
-
+        cards = [("Respondents", 0, "", "match the filters")]
+    kpi_cards(cards)
     if len(view) < 5:
         st.warning("Too few respondents match these filters (fewer than 5). Please widen the filters in the sidebar, or press **Reset filters**.")
     else:
@@ -245,31 +309,46 @@ with tab1:
         # ---------- build your own chart
         with sub[2]:
             st.markdown("Pick any two survey questions and see how they relate, for the respondents chosen in the sidebar.")
-            e1, e2, e3 = st.columns(3)
+            e1, e2, e3, e4 = st.columns(4)
             xcol = e1.selectbox("X axis", NUM_COLS + CAT_COLS, index=NUM_COLS.index("willingness"), format_func=NICE.get, key="ex_x")
             ycol = e2.selectbox("Y axis (optional)", ["(count)"] + NUM_COLS, index=0,
                                 format_func=lambda c: "Count of respondents" if c == "(count)" else NICE[c], key="ex_y")
             ccol = e3.selectbox("Colour by", ["(none)"] + [c for c in CAT_COLS if c != xcol], index=1,
                                 format_func=lambda c: "No colour" if c == "(none)" else NICE[c], key="ex_c")
+            play = e4.selectbox("▶ Animate through", ["(none)", "category", "gender", "blood_type", "state", "ever_donated"],
+                                format_func=lambda c: "No animation" if c == "(none)" else NICE[c], key="ex_play",
+                                help="Adds a Play button under the chart that steps through each group one by one.")
             d = view.dropna(subset=[c for c in [xcol, None if ycol == "(count)" else ycol] if c])
+            anim = {} if play == "(none)" or play in (xcol, ccol) else {"animation_frame": play}
+            if anim:
+                d = d.sort_values(play)
             color = None if ccol == "(none)" else ccol
             cmap = PAL_DON if color == "ever_donated" else PAL_G if color == "gender" else None
             labels = {c: NICE.get(c, c) for c in d.columns}
             if ycol == "(count)":
                 if xcol in NUM_COLS:
                     fig = px.histogram(d, x=xcol, color=color, color_discrete_map=cmap, barmode="group", labels=labels,
-                                       color_discrete_sequence=px.colors.qualitative.Safe)
+                                       color_discrete_sequence=px.colors.qualitative.Safe, **anim)
                 else:
                     fig = px.histogram(d, x=xcol, color=color, color_discrete_map=cmap, barmode="group", labels=labels,
-                                       color_discrete_sequence=px.colors.qualitative.Safe, text_auto=True).update_xaxes(categoryorder="total descending")
+                                       color_discrete_sequence=px.colors.qualitative.Safe, text_auto=True, **anim
+                                       ).update_xaxes(categoryorder="total descending")
             elif xcol in NUM_COLS:
                 fig = px.scatter(d, x=xcol, y=ycol, color=color, color_discrete_map=cmap, opacity=0.6, labels=labels,
-                                 hover_data=["gender", "category", "state"], color_discrete_sequence=px.colors.qualitative.Safe)
+                                 hover_data=["gender", "category", "state"], color_discrete_sequence=px.colors.qualitative.Safe,
+                                 range_x=[d[xcol].min() - 1, d[xcol].max() + 1], range_y=[d[ycol].min() - 1, d[ycol].max() + 1], **anim)
                 fig.update_traces(marker=dict(size=9, line=dict(color="white", width=1)))
             else:
                 fig = px.box(d, x=xcol, y=ycol, color=color, color_discrete_map=cmap, labels=labels, points="outliers",
-                             color_discrete_sequence=px.colors.qualitative.Safe)
-            fig.update_layout(template="plotly_white", height=480, legend=dict(orientation="h", y=1.08, x=1, xanchor="right"))
+                             color_discrete_sequence=px.colors.qualitative.Safe, **anim)
+            fig.update_layout(template="plotly_white", height=520, legend=dict(orientation="h", y=1.08, x=1, xanchor="right"))
+            if anim:
+                if ycol == "(count)":   # keep the y axis still while the frames play
+                    top = d.groupby([play, xcol] + ([color] if color else [])).size().max()
+                    fig.update_yaxes(range=[0, top * 1.15])
+                fig.layout.updatemenus[0].buttons[0].args[1]["frame"]["duration"] = 1200
+                fig.layout.updatemenus[0].buttons[0].args[1]["transition"]["duration"] = 600
+                st.caption("Press ▶ under the chart to play through each group, or drag the slider.")
             st.plotly_chart(fig, width="stretch", key="explore", config={"displaylogo": False})
             if xcol in ("times_donated", "months_since_last", "last_location", "last_type", "last_result") or \
                     ycol in ("times_donated", "months_since_last"):
@@ -373,6 +452,8 @@ def tab2_body():
                 (st.success if ok else st.error)(
                     f"Survey respondent #{truth[0]} really answered **{truth[1]}**: the model was "
                     f"**{'right ✅' if ok else 'wrong ❌'}** this time.")
+            st.markdown(f"<div class='bm'>Chance of being a donor: <b>{proba['Yes'] * 100:.0f}%</b></div>"
+                        f"<div class='probbar'><div style='width:{proba['Yes'] * 100:.1f}%'></div></div>", unsafe_allow_html=True)
             m1, m2, m3 = st.columns(3)
             m1.metric("Model confidence", f"{conf:.0f}%")
             m2.metric("Chance of 'Yes'", f"{proba['Yes'] * 100:.0f}%")

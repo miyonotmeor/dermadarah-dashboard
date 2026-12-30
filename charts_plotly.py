@@ -20,7 +20,8 @@ def _style(fig, title, h=420, legend=True):
     fig.update_layout(title=dict(text=title, font=dict(size=15)), height=h, font=FONT, template="plotly_white",
                       margin=dict(l=10, r=10, t=60, b=10), hoverlabel=dict(bgcolor="white", font_size=13),
                       showlegend=legend, legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="right", x=1),
-                      bargap=0.25, legend_traceorder="normal")
+                      bargap=0.25, legend_traceorder="normal",
+                      transition=dict(duration=500, easing="cubic-in-out"))   # bars and points glide when filters change
     fig.update_xaxes(showgrid=False, linecolor="#D0D0D5")
     fig.update_yaxes(gridcolor="#EFEFF2", zeroline=False)
     return fig
