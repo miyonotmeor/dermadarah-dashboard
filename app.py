@@ -20,6 +20,7 @@ import streamlit as st
 import smote_utils  # noqa: F401  (needed so joblib can load the SMOTE model)
 from charts import CHART_FUNCS, NEEDS_DONORS
 from charts_plotly import PAL_DON, PAL_G, PLOTLY_FUNCS, RED
+from extras import QUIZ, STORY, TEMPLATE_COLS, decision_path, state_map
 
 st.set_page_config(page_title="DermaDarah Dashboard", page_icon="🩸", layout="wide")
 
@@ -119,6 +120,7 @@ st.markdown("""
 .probbar {height:14px;border-radius:7px;background:#EEF0F3;overflow:hidden;margin:10px 0 2px;}
 .probbar > div {height:100%;border-radius:7px;background:linear-gradient(90deg,#E98A98,#B0122A);}
 .hero-drop {display:inline-block;}
+.treestep {background:#FFF7F8;border:1px solid #F3D3D9;border-radius:8px;padding:8px 12px;margin:6px 0;}
 @keyframes fadeUp   { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
 @keyframes popIn    { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
 @keyframes grow     { from { width:0; } }
@@ -134,6 +136,7 @@ st.markdown("""
   /* prediction result pops in, probability bar fills */
   .result-yes, .result-no { animation: popIn 450ms var(--ease-out) both; }
   .probbar > div { animation: grow 1100ms var(--ease-out) 200ms both; }
+  .treestep { animation: fadeUp 450ms var(--ease-out) both; }
   div[data-testid="stAlert"] { animation: fadeUp 450ms var(--ease-out) both; }
   /* tabs and expanders slide their content in */
   div[data-baseweb="tab-panel"] > div { animation: fadeUp 450ms var(--ease-out) both; }
@@ -287,8 +290,44 @@ with tab1:
                         st.markdown(f"**Why this chart:** {t['why']}")
                         st.markdown(f"**Finding (full data, n = 751):** {t['interpretation']}")
 
-        sub = st.tabs(list(SECTIONS) + ["🔬 Explore: build your own chart", "📄 Data table"])
-        for stab, (sec, codes) in zip(sub[:2], SECTIONS.items()):
+        sub = st.tabs(["📖 Story mode"] + list(SECTIONS) + ["🗺️ Map", "🧠 Guess first", "🔬 Explore: build your own chart",
+                                                           "📄 Data table"])
+        # ---------- story mode: the key findings one step at a time (use it to present)
+        with sub[0]:
+            st.session_state.setdefault("story_i", 0)
+            n = len(STORY)
+
+            def go_step(i):
+                st.session_state.story_i = st.session_state.story_jump = max(0, min(n - 1, i))
+
+            i = st.session_state.story_i
+            step = STORY[i]
+            st.progress((i + 1) / n, text=f"Step {i + 1} of {n} · uses all 751 respondents (filters don't apply here)")
+            with st.container(border=True):
+                st.markdown(f"### {step['title']}")
+                left, right = st.columns([1.6, 1]) if step["chart"] else (st.container(), None)
+                if step["chart"]:
+                    with left:
+                        st.plotly_chart(go.Figure(json.loads(plotly_json(step["chart"], "full", df))), width="stretch",
+                                        key=f"story_{i}", config={"displaylogo": False})
+                    box = right
+                else:
+                    box = left
+                with box:
+                    st.markdown("**🎤 What to say:**")
+                    st.markdown(step["say"])
+                    st.markdown(f"<span class='bm'>🇲🇾 {step['bm']}</span>", unsafe_allow_html=True)
+                    if step["chart"]:
+                        st.caption(f"Chart {TEXT[step['chart']]['n']} · {step['chart']} · {TEXT[step['chart']]['type']}")
+            n1, n2, n3 = st.columns([1, 2, 1])
+            n1.button("◀ Previous", on_click=go_step, args=(i - 1,), disabled=i == 0, width="stretch", key="story_prev")
+            st.session_state.setdefault("story_jump", i)
+            n2.select_slider("Jump to step", options=list(range(n)), key="story_jump", label_visibility="collapsed",
+                             format_func=lambda k: STORY[k]["title"], on_change=lambda: go_step(st.session_state.story_jump))
+            n3.button("Next ▶", on_click=go_step, args=(i + 1,), disabled=i == n - 1, width="stretch", type="primary",
+                      key="story_next")
+
+        for stab, (sec, codes) in zip(sub[1:3], SECTIONS.items()):
             with stab:
                 levels = st.pills("Analysis level", list(LEVEL.values()), default=list(LEVEL.values()),
                                   selection_mode="multi", key=f"lvl_{sec}")
@@ -306,8 +345,60 @@ with tab1:
                             with col:
                                 draw(code)
 
+        # ---------- map
+        with sub[3]:
+            st.markdown("Bubble size = number of respondents in the state · colour = % who have donated. Hover a bubble for "
+                        "details, scroll to zoom, drag to move. The sidebar filters apply.")
+            mfig, mtab = state_map(view)
+            st.plotly_chart(mfig, width="stretch", key="map", config={"displaylogo": False, "scrollZoom": True})
+            top, low = mtab.iloc[0], mtab.iloc[-1]
+            st.caption(f"Highest: {top.state} ({top.donated:.0f}% donated, n = {top.respondents}) · Lowest: {low.state} "
+                       f"({low.donated:.0f}%, n = {low.respondents}). Small states have few respondents, so treat these "
+                       "differences with care.")
+
+        # ---------- guess first quiz
+        with sub[4]:
+            st.markdown("Guess before you look! Good to start the presentation: ask the audience, then reveal. "
+                        "<span class='bm'>Teka dahulu, kemudian tekan Reveal.</span> (Uses all 751 respondents.)",
+                        unsafe_allow_html=True)
+            st.session_state.setdefault("quiz_done", {})
+            for qi, q in enumerate(QUIZ):
+                with st.container(border=True):
+                    st.markdown(f"**Q{qi + 1}. {q['q']}**")
+                    a, b = st.columns([3, 1])
+                    if q["kind"] == "slider":
+                        guess = a.slider("Your guess", *q["range"], value=(q["range"][0] + q["range"][1]) // 2, key=f"qz{qi}",
+                                         label_visibility="collapsed")
+                    else:
+                        guess = a.radio("Your guess", q["options"], key=f"qz{qi}", horizontal=True, index=None,
+                                        label_visibility="collapsed")
+                    if b.button("Reveal", key=f"qzb{qi}", width="stretch", disabled=guess is None):
+                        st.session_state.quiz_done[qi] = guess
+                    if qi in st.session_state.quiz_done:
+                        g, ans = st.session_state.quiz_done[qi], q["answer"](df)
+                        if q["kind"] == "slider":
+                            off = abs(g - ans)
+                            (st.success if off <= 5 else st.info)(
+                                f"Answer: **{ans:.0f}{q['unit']}** · you guessed {g}{q['unit']} "
+                                f"({'very close! 🎯' if off <= 5 else f'off by {off:.0f}'})")
+                        else:
+                            (st.success if g == ans else st.error)(f"Answer: **{ans}** · you guessed {g} "
+                                                                   f"{'✅' if g == ans else '❌'}")
+            done = st.session_state.quiz_done
+            if done:
+                right = sum(1 for qi, g in done.items() if (abs(g - QUIZ[qi]['answer'](df)) <= 5 if QUIZ[qi]['kind'] == 'slider'
+                                                             else g == QUIZ[qi]['answer'](df)))
+                st.markdown(f"**Score: {right} / {len(done)}** answered so far")
+                if len(done) == len(QUIZ) and right == len(QUIZ):
+                    st.balloons()
+                if st.button("↺ Play again", key="qz_reset"):
+                    st.session_state.quiz_done = {}
+                    for qi in range(len(QUIZ)):
+                        st.session_state.pop(f"qz{qi}", None)
+                    st.rerun()
+
         # ---------- build your own chart
-        with sub[2]:
+        with sub[5]:
             st.markdown("Pick any two survey questions and see how they relate, for the respondents chosen in the sidebar.")
             e1, e2, e3, e4 = st.columns(4)
             xcol = e1.selectbox("X axis", NUM_COLS + CAT_COLS, index=NUM_COLS.index("willingness"), format_func=NICE.get, key="ex_x")
@@ -356,7 +447,7 @@ with tab1:
             if xcol in NUM_COLS and ycol in NUM_COLS and len(d) > 2:
                 st.caption(f"Pearson correlation r = {d[[xcol, ycol]].corr().iloc[0, 1]:.2f} (n = {len(d)})")
 
-        with sub[3]:
+        with sub[6]:
             st.dataframe(view, width="stretch", hide_index=True, height=420)
             st.download_button("⬇️ Download filtered data (CSV)", view.to_csv(index=False).encode("utf-8"),
                                "dermadarah_filtered.csv", "text/csv")
@@ -467,6 +558,19 @@ def tab2_body():
             g.update_layout(height=250, margin=dict(l=20, r=20, t=50, b=10))
             st.plotly_chart(g, width="stretch", key="gauge", config={"displayModeBar": False})
 
+        path = decision_path(model, INFO, row)
+        if path:
+            steps, leaf, n_leaf = path
+            with st.expander("🌳 Why this prediction? The questions the Decision Tree asked", expanded=True):
+                for j, txt in enumerate(steps, 1):
+                    st.markdown(f"<div style='animation-delay:{j * 90}ms' class='treestep'>"
+                                f"<b>{j}.</b> {txt} &nbsp;→</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='treestep' style='animation-delay:{(len(steps) + 1) * 90}ms'><b>Result:</b> in the "
+                            f"training data, people who reached this point were <b>{leaf['Yes'] * 100:.0f}% donors</b> and "
+                            f"{leaf['No'] * 100:.0f}% non-donors (after SMOTE balancing, {n_leaf} rows), so the model says "
+                            f"<b>{pred}</b>.</div>", unsafe_allow_html=True)
+                st.caption("Numbers like 'at most 6.1' are the cut points the tree learned from the training data.")
+
         notes = []
         if s.in_weight < 45: notes.append("Weight is under 45 kg, the minimum for donating in Malaysia.")
         if s.in_age < 18: notes.append("Under 18: donors aged 17 need parental consent.")
@@ -510,6 +614,35 @@ def tab2_body():
         if h2.button("🗑️ Clear history", width="stretch"):
             st.session_state["history"] = []
             st.rerun(scope="fragment")
+
+    # -------------------------------------------------------------- many people at once
+    with st.expander("📤 Classify many people at once (upload a CSV)"):
+        tmpl = df[TEMPLATE_COLS].head(5)
+        st.download_button("⬇️ Download a template CSV (5 example rows)", tmpl.to_csv(index=False).encode("utf-8"),
+                           "classify_template.csv", "text/csv")
+        up = st.file_uploader("Upload a CSV with the same 10 columns", type="csv", key="batch_up")
+        if up is not None:
+            try:
+                bdf = pd.read_csv(up)
+                bdf.columns = [c.strip().lstrip("\ufeff") for c in bdf.columns]
+                missing = [c for c in TEMPLATE_COLS if c not in bdf.columns]
+                if missing:
+                    st.error(f"Missing columns: {', '.join(missing)}. Use the template.")
+                else:
+                    X = bdf[INFO["numeric"] + INFO["categorical"]]
+                    bdf["prediction"] = model.predict(X)
+                    bdf["chance_yes_%"] = (model.predict_proba(X)[:, list(model.classes_).index("Yes")] * 100).round(1)
+                    c1, c2 = st.columns([2, 1])
+                    c1.dataframe(bdf, width="stretch", hide_index=True)
+                    vc = bdf.prediction.value_counts()
+                    pie = go.Figure(go.Pie(labels=vc.index, values=vc.values, hole=0.55,
+                                           marker=dict(colors=[PAL_DON.get(k, "#999") for k in vc.index])))
+                    pie.update_layout(height=260, margin=dict(l=0, r=0, t=10, b=0), showlegend=True)
+                    c2.plotly_chart(pie, width="stretch", key="batch_pie")
+                    st.download_button("⬇️ Download predictions", bdf.to_csv(index=False).encode("utf-8"),
+                                       "predictions.csv", "text/csv")
+            except Exception as e:
+                st.error(f"Could not read this file ({type(e).__name__}). Please use the template.")
 
     # -------------------------------------------------------------- about the model
     t, m = INFO["test"], INFO["best_model"]
