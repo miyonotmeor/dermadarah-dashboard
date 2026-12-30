@@ -2,7 +2,8 @@ streamlit>=1.50
 pandas
 numpy
 scikit-learn
+scipy
 joblib
 matplotlib
 seaborn
-jinja2
+plotly
